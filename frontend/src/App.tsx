@@ -1,92 +1,166 @@
-import { useEffect, useState } from 'react';
-import api from './services/api';
 
-interface DashboardData {
-  message: string;
-  organizations: number;
-  agents: number;
-  calls: number;
-  profit: number;
+import { BrowserRouter, Routes, Route, Link, Navigate } from 'react-router-dom';
+
+import Organizations from './pages/Organizations';
+
+function Dashboard() {
+    return (
+        <div className="container-fluid p-4">
+            <h2>Dashboard</h2>
+
+            <div className="row mt-4">
+
+                <div className="col-md-3 mb-3">
+                    <div className="card shadow-sm p-3">
+                        <h5>Organizations</h5>
+                        <h2>50</h2>
+                    </div>
+                </div>
+
+                <div className="col-md-3 mb-3">
+                    <div className="card shadow-sm p-3">
+                        <h5>Active Agents</h5>
+                        <h2>200</h2>
+                    </div>
+                </div>
+
+                <div className="col-md-3 mb-3">
+                    <div className="card shadow-sm p-3">
+                        <h5>Total Calls</h5>
+                        <h2>1250</h2>
+                    </div>
+                </div>
+
+                <div className="col-md-3 mb-3">
+                    <div className="card shadow-sm p-3">
+                        <h5>Profit</h5>
+                        <h2>₹30,000</h2>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    );
 }
 
 function App() {
-
-  const [dashboard, setDashboard] =
-    useState<DashboardData | null>(null);
-
-  const [loading, setLoading] =
-    useState(true);
-
-  useEffect(() => {
-
-    api.get('/dashboard-test')
-      .then((response) => {
-        setDashboard(response.data);
-      })
-      .catch((error) => {
-        console.error('API Error:', error);
-      })
-      .finally(() => {
-        setLoading(false);
-      });
-
-  }, []);
-
-  if (loading) {
-    return <div className="container mt-5">Loading...</div>;
-  }
-
-  if (!dashboard) {
     return (
-      <div className="container mt-5">
-        Failed to load dashboard.
-      </div>
+        <BrowserRouter>
+
+            <div className="d-flex">
+
+                {/* Sidebar */}
+
+                <div
+                    className="bg-dark text-white p-3"
+                    style={{
+                        width: '230px',
+                        minHeight: '100vh'
+                    }}
+                >
+
+                    <h4 className="mb-4">
+                        Call Force AI
+                    </h4>
+
+                    <ul className="nav flex-column">
+
+                        <li className="nav-item mb-2">
+                            <Link
+                                to="/dashboard"
+                                className="nav-link text-white"
+                            >
+                                Dashboard
+                            </Link>
+                        </li>
+
+                        <li className="nav-item mb-2">
+                            <Link
+                                to="/organizations"
+                                className="nav-link text-white"
+                            >
+                                Organizations
+                            </Link>
+                        </li>
+
+                        <li className="nav-item mb-2">
+                            <Link
+                                to="/agents"
+                                className="nav-link text-white"
+                            >
+                                Agents
+                            </Link>
+                        </li>
+
+                        <li className="nav-item mb-2">
+                            <Link
+                                to="/packages"
+                                className="nav-link text-white"
+                            >
+                                Packages
+                            </Link>
+                        </li>
+
+                        <li className="nav-item mb-2">
+                            <Link
+                                to="/payments"
+                                className="nav-link text-white"
+                            >
+                                Payments
+                            </Link>
+                        </li>
+
+                        <li className="nav-item mb-2">
+                            <Link
+                                to="/finance"
+                                className="nav-link text-white"
+                            >
+                                Finance
+                            </Link>
+                        </li>
+
+                        <li className="nav-item mb-2">
+                            <Link
+                                to="/campaigns"
+                                className="nav-link text-white"
+                            >
+                                Campaigns
+                            </Link>
+                        </li>
+
+                    </ul>
+
+                </div>
+
+                {/* Main content */}
+
+                <div className="flex-grow-1 bg-light">
+
+                    <Routes>
+
+                        <Route
+                            path="/"
+                            element={<Navigate to="/dashboard" replace />}
+                        />
+
+                        <Route
+                            path="/dashboard"
+                            element={<Dashboard />}
+                        />
+
+                        <Route
+                            path="/organizations"
+                            element={<Organizations />}
+                        />
+
+                    </Routes>
+
+                </div>
+
+            </div>
+
+        </BrowserRouter>
     );
-  }
-
-  return (
-    <div className="container mt-5">
-
-      <h1 className="text-primary">
-        Call Force AI
-      </h1>
-
-      <p>{dashboard.message}</p>
-
-      <div className="row mt-4">
-
-        <div className="col-md-3 mb-3">
-          <div className="card shadow-sm p-3">
-            <h5>Organizations</h5>
-            <h2>{dashboard.organizations}</h2>
-          </div>
-        </div>
-
-        <div className="col-md-3 mb-3">
-          <div className="card shadow-sm p-3">
-            <h5>Active Agents</h5>
-            <h2>{dashboard.agents}</h2>
-          </div>
-        </div>
-
-        <div className="col-md-3 mb-3">
-          <div className="card shadow-sm p-3">
-            <h5>Total Calls</h5>
-            <h2>{dashboard.calls}</h2>
-          </div>
-        </div>
-
-        <div className="col-md-3 mb-3">
-          <div className="card shadow-sm p-3">
-            <h5>Profit</h5>
-            <h2>₹{dashboard.profit}</h2>
-          </div>
-        </div>
-
-      </div>
-
-    </div>
-  );
 }
 
 export default App;
