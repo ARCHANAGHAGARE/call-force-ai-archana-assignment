@@ -42,6 +42,10 @@ function Login() {
 
            localStorage.setItem("admin_token", token);
 
+           localStorage.setItem(
+                'admin_user',
+                JSON.stringify(response.data.user)
+            );
             // Redirect to dashboard
             navigate("/dashboard");
 

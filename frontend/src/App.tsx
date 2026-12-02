@@ -5,15 +5,18 @@ import {
     Route,
     Link,
     Navigate,
-    Outlet
+    Outlet,
+    useNavigate
 } from 'react-router-dom';
 
 import Organizations from './pages/Organizations';
 import Agents from './pages/Agents';
-
-
+import Packages from './pages/Packages';
+import Payments from './pages/Payments';
 import Login from './pages/Login';
 import ProtectedRoute from './components/ProtectedRoute';
+import api from './services/api';
+import RoleProtectedRoute from './components/RoleProtectedRoute';
 
 function Dashboard() {
     return (
@@ -54,9 +57,9 @@ function Dashboard() {
 }
 
 // Temporary pages until we develop these modules
-function Payments() {
-    return <div className="container p-4"><h2>Payments</h2></div>;
-}
+// function Payments() {
+//     return <div className="container p-4"><h2>Payments</h2></div>;
+// }
 
 function Finance() {
     return <div className="container p-4"><h2>Finance</h2></div>;
@@ -67,13 +70,37 @@ function Campaigns() {
 }
 
 // Admin layout
+
 function AdminLayout() {
+    const navigate = useNavigate();
+
+    const handleLogout = async () => {
+        try {
+            // Call Laravel logout API
+            await api.post('/logout');
+
+        } catch (error) {
+            console.error('Logout API error:', error);
+
+        } finally {
+            // Clear login information from browser
+            localStorage.removeItem('admin_token');
+            localStorage.removeItem('admin_user');
+
+            // Redirect to login page
+            navigate('/login', { replace: true });
+        }
+    };
+
     return (
         <div className="d-flex">
 
             <div
-                className="bg-dark text-white p-3"
-                style={{ width: '230px', minHeight: '100vh' }}
+                className="bg-dark text-white p-3 d-flex flex-column"
+                style={{
+                    width: '230px',
+                    minHeight: '100vh'
+                }}
             >
                 <h4 className="mb-4">Call Force AI</h4>
 
@@ -122,6 +149,20 @@ function AdminLayout() {
                     </li>
 
                 </ul>
+
+                {/* Logout button at bottom */}
+                <div className="mt-auto">
+                    <hr className="border-light" />
+
+                    <button
+                        type="button"
+                        className="btn btn-danger w-100"
+                        onClick={handleLogout}
+                    >
+                        Logout
+                    </button>
+                </div>
+
             </div>
 
             <div className="flex-grow-1 bg-light">
@@ -132,35 +173,63 @@ function AdminLayout() {
     );
 }
 
+
+
 function App() {
     return (
         <BrowserRouter>
             <Routes>
 
-                {/* Public login */}
+                {/* Public Login */}
                 <Route path="/login" element={<Login />} />
 
-                {/* Protected admin routes */}
+                {/* All authenticated admins */}
                 <Route element={<ProtectedRoute />}>
                     <Route element={<AdminLayout />}>
 
                         <Route path="/dashboard" element={<Dashboard />} />
-                        <Route path="/organizations" element={<Organizations />} />
-                        <Route path="/agents" element={<Agents />} />
-                     
+
+                        {/* Super Admin + Support */}
+                        <Route element={
+                            <RoleProtectedRoute
+                                allowedRoles={['super_admin', 'support']}
+                            />
+                        }>
+                            <Route path="/organizations" element={<Organizations />} />
+                            <Route path="/agents" element={<Agents />} />
+                        </Route>
+
+                        {/* Super Admin only */}
+                        <Route element={
+                            <RoleProtectedRoute
+                                allowedRoles={['super_admin']}
+                            />
+                        }>
+                            <Route path="/packages" element={<Packages />} />
+                        </Route>
+
+                        {/* Super Admin + Finance + Support */}
+                        <Route element={
+                            <RoleProtectedRoute
+                                allowedRoles={['super_admin', 'finance', 'support']}
+                            />
+                        }>
+                            <Route path="/payments" element={<Payments />} />
+                        </Route>
 
                     </Route>
                 </Route>
 
-                {/* Default route */}
+                {/* Default Route */}
                 <Route path="/" element={<Navigate to="/dashboard" replace />} />
 
-                {/* Unknown routes */}
+                {/* Unknown Routes */}
                 <Route path="*" element={<Navigate to="/login" replace />} />
 
             </Routes>
         </BrowserRouter>
     );
 }
+
 
 export default App;
