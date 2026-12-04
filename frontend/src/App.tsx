@@ -17,6 +17,7 @@ import Login from './pages/Login';
 import ProtectedRoute from './components/ProtectedRoute';
 import api from './services/api';
 import RoleProtectedRoute from './components/RoleProtectedRoute';
+import Finance from './pages/Finance';
 
 function Dashboard() {
     return (
@@ -56,14 +57,7 @@ function Dashboard() {
     );
 }
 
-// Temporary pages until we develop these modules
-// function Payments() {
-//     return <div className="container p-4"><h2>Payments</h2></div>;
-// }
 
-function Finance() {
-    return <div className="container p-4"><h2>Finance</h2></div>;
-}
 
 function Campaigns() {
     return <div className="container p-4"><h2>Campaigns</h2></div>;
@@ -217,11 +211,24 @@ function App() {
                             <Route path="/payments" element={<Payments />} />
                         </Route>
 
+                        <Route
+                            element={
+                                <RoleProtectedRoute
+                                    allowedRoles={['super_admin', 'finance']}
+                                />
+                            }
+                        >
+                            <Route
+                                path="/finance/summary"
+                                element={<Finance />}
+                            />
+                        </Route>
+
                     </Route>
                 </Route>
 
                 {/* Default Route */}
-                <Route path="/" element={<Navigate to="/dashboard" replace />} />
+              <Route path="/finance" element={<Finance />} />
 
                 {/* Unknown Routes */}
                 <Route path="*" element={<Navigate to="/login" replace />} />

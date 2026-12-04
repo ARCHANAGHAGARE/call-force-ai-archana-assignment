@@ -1,18 +1,23 @@
-
 <?php
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Hash;
 
 use App\Models\User;
 
+use App\Http\Controllers\Api\FinanceController;
 use App\Http\Controllers\Api\OrganizationController;
 use App\Http\Controllers\Api\AgentController;
 use App\Http\Controllers\Api\PackageController;
 use App\Http\Controllers\Api\PaymentController;
 use App\Http\Controllers\Api\StripeWebhookController;
-use Illuminate\Support\Facades\Hash;
-// Public Login
+
+
+// ==========================================
+// PUBLIC LOGIN
+// ==========================================
+
 Route::post('/login', function (Request $request) {
 
     $credentials = $request->validate([
@@ -22,7 +27,10 @@ Route::post('/login', function (Request $request) {
 
     $user = User::where('email', $credentials['email'])->first();
 
-    if (!$user || !Hash::check($credentials['password'], $user->password)) {
+    if (
+        !$user ||
+        !Hash::check($credentials['password'], $user->password)
+    ) {
         return response()->json([
             'message' => 'Invalid email or password',
         ], 401);
@@ -49,17 +57,23 @@ Route::post('/login', function (Request $request) {
 });
 
 
-// Stripe Webhook - Public route, verified by Stripe signature
+// ==========================================
+// STRIPE WEBHOOK
+// ==========================================
+
 Route::post('/stripe/webhook', [
     StripeWebhookController::class,
     'handle'
 ]);
 
 
-// Authenticated Routes
+// ==========================================
+// AUTHENTICATED ROUTES
+// ==========================================
+
 Route::middleware('auth:sanctum')->group(function () {
 
-    // Logout
+    // LOGOUT
     Route::post('/logout', function (Request $request) {
 
         $request->user()->currentAccessToken()->delete();
@@ -69,8 +83,10 @@ Route::middleware('auth:sanctum')->group(function () {
         ]);
     });
 
-    // Current Admin
+
+    // CURRENT ADMIN
     Route::get('/user', function (Request $request) {
+
         return response()->json([
             'user' => $request->user()->only([
                 'id',
@@ -83,27 +99,26 @@ Route::middleware('auth:sanctum')->group(function () {
     });
 
 
-    // Dashboard - All Roles
+    // DASHBOARD
     Route::get('/dashboard', function () {
+
         return response()->json([
             'message' => 'Dashboard access successful',
         ]);
     });
 
 
-    // Organizations - Super Admin and Support
+    // ======================================
+    // ORGANIZATIONS
+    // SUPER ADMIN + SUPPORT
+    // ======================================
+
     Route::middleware('admin.role:super_admin,support')->group(function () {
 
         Route::apiResource(
             'organizations',
             OrganizationController::class
         );
-
-    });
-
-
-    // Agents - Super Admin and Support
-    Route::middleware('admin.role:super_admin,support')->group(function () {
 
         Route::apiResource(
             'agents',
@@ -113,7 +128,11 @@ Route::middleware('auth:sanctum')->group(function () {
     });
 
 
-    // Packages - Super Admin only
+    // ======================================
+    // PACKAGES
+    // SUPER ADMIN ONLY
+    // ======================================
+
     Route::middleware('admin.role:super_admin')->group(function () {
 
         Route::apiResource(
@@ -124,7 +143,11 @@ Route::middleware('auth:sanctum')->group(function () {
     });
 
 
-    // Payments - All Roles can view
+    // ======================================
+    // PAYMENTS
+    // SUPER ADMIN + FINANCE + SUPPORT
+    // ======================================
+
     Route::middleware('admin.role:super_admin,finance,support')->group(function () {
 
         Route::get('/payments', [
@@ -135,7 +158,7 @@ Route::middleware('auth:sanctum')->group(function () {
     });
 
 
-    // Checkout - Super Admin only for now
+    // CHECKOUT - SUPER ADMIN ONLY
     Route::middleware('admin.role:super_admin')->group(function () {
 
         Route::post('/payments/checkout', [
@@ -144,5 +167,42 @@ Route::middleware('auth:sanctum')->group(function () {
         ]);
 
     });
+
+
+    // ======================================
+    // FINANCE MODULE
+    // SUPER ADMIN + FINANCE
+    // ======================================
+
+    Route::prefix('finance')
+        ->middleware('admin.role:super_admin,finance')
+        ->group(function () {
+
+            Route::get('/summary', [
+                FinanceController::class,
+                'summary'
+            ]);
+
+            Route::get('/monthly-trend', [
+                FinanceController::class,
+                'monthlyTrend'
+            ]);
+
+            Route::get('/transactions', [
+                FinanceController::class,
+                'transactions'
+            ]);
+
+            Route::get('/organization-totals', [
+                FinanceController::class,
+                'organizationTotals'
+            ]);
+
+            Route::get('/export', [
+                FinanceController::class,
+                'export'
+            ]);
+
+        });
 
 });
